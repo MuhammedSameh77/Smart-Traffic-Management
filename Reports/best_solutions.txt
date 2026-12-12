@@ -1,0 +1,3 @@
+Best fixed plan (NS, EW): (20, 15)
+GA plans (green NS, EW) by hour: {2: (10, 11), 8: (32, 24), 12: (10, 10), 18: (20, 16)}
+GP rule: switch when (qr - (qg * 8)) > 0
