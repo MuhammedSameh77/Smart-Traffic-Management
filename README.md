@@ -1,12 +1,12 @@
 # Smart Traffic Management: Genetic Algorithms, Genetic Programming and Ensemble Learning
 
-Individual course project (Project C: Smart Traffic Management). The project uses real vehicle-count data from 6 urban crossings to compare three techniques on one traffic problem:
+Individual course project (Project C: Smart Traffic Management). It uses real vehicle-count data from 6 urban crossings to compare three techniques on one traffic problem:
 
 - **Genetic Algorithm (GA):** optimises time-of-day green durations for a signalised intersection.
 - **Genetic Programming (GP):** evolves an adaptive rule that decides when to switch the signal.
 - **Ensemble learning:** combines Ridge, Random Forest and Gradient Boosting to predict the next 5-minute vehicle count.
 
-Because the dataset holds only vehicle counts, signal control is evaluated in a small simulator of one two-phase intersection driven by the real counts.
+The dataset holds only vehicle counts, so signal control is evaluated in a small simulator of one two-phase intersection driven by the real counts.
 
 ## Key results (test days)
 
@@ -43,9 +43,9 @@ Smart Traffic Management Project/
 ├── Dataset Processed/
 │   ├── clean_all_56_days.csv              # cleaned data, all 56 days (used by the EDA)
 │   ├── clean_full.csv                     # cleaned data, days 26 to 55 (used for modelling)
-│   ├── train.csv                          # days 26 to 41  (16 days)
-│   ├── val.csv                            # days 42 to 48  (7 days)
-│   └── test.csv                           # days 49 to 55  (7 days)
+│   ├── train.csv                          # days 26 to 41 (16 days)
+│   ├── val.csv                            # days 42 to 48 (7 days)
+│   └── test.csv                           # days 49 to 55 (7 days)
 ├── Notebooks/
 │   ├── Preprocessing.ipynb                # inspection, cleaning, final split
 │   ├── EDA.ipynb                          # exploratory analysis
@@ -63,12 +63,12 @@ Smart Traffic Management Project/
 
 ## Method overview
 
-1. **Preprocessing.** No nulls were found. Column names were stripped of spaces, half-values (.5, in 24% of rows) were rounded down, and duplicates were kept (repeated zero rows are real zero counts; deleting rows would break the time order). Days 0 to 25 were excluded because about 12 hours of each day are recorded as zero (probably missing data). The remaining 30 days are split in time order into 16 / 7 / 7 days.
-2. **Simulator.** One intersection with two approaches (north-south = Cross 1, east-west = Cross 6). One scenario is a 1-hour window at hours 2, 8, 12 or 18 of the daily cycle. Arrivals are random (Poisson) with rates from the real counts (demand scale 0.7); the arrivals of each scenario are generated once with a fixed seed so every method faces identical traffic.
+1. **Preprocessing.** No nulls. Column names were stripped of spaces, half-values (.5, in 24% of rows) were rounded down, and duplicates were kept (repeated zero rows are real zero counts, and deleting rows would break the time order). Days 0 to 25 were excluded because about 12 hours of each day are recorded as zero (probably missing data). The remaining 30 days are split in time order into 16 / 7 / 7 days.
+2. **Simulator.** One intersection with two approaches (north-south = Cross 1, east-west = Cross 6). One scenario is a 1-hour window at hours 2, 8, 12 or 18 of the daily cycle. Arrivals are random (Poisson) with rates from the real counts (demand scale 0.7); the arrivals of each scenario are generated once with a fixed seed, so every method faces identical traffic.
 3. **Baselines.** Fixed 30/30, and the best single fixed plan from a grid search on the training scenarios.
-4. **GA.** 8 genes (green times for 4 periods), tournament selection, uniform crossover, Gaussian mutation, fitness = average wait + 0.1 x vehicles still queued.
+4. **GA.** 8 genes (green times for 4 periods), tournament selection, uniform crossover, Gaussian mutation; fitness = average wait + 0.1 x vehicles still queued.
 5. **GP.** Expression trees over `qg`, `qr`, `t` and constants with 6 functions (add, sub, mul, protected div, max, min); same fitness plus a size penalty.
-6. **Ensemble.** Ridge, Random Forest and Gradient Boosting predict the next 5-minute count of each crossing; combined by averaging and by stacking.
+6. **Ensemble.** Ridge, Random Forest and Gradient Boosting predict the next 5-minute count of each crossing, combined by averaging and by stacking.
 
 ## How to run
 
@@ -82,14 +82,14 @@ Smart Traffic Management Project/
 3. Open the notebooks from the `Notebooks/` folder (paths are relative, `../Dataset/...`) and run them in this order:
    1. `Preprocessing.ipynb` creates the files in `Dataset Processed/`.
    2. `EDA.ipynb` reads those files and draws the exploratory plots.
-   3. `Model.ipynb` builds the simulator, runs the baselines, the GA, the GP and the ensemble, and writes the result files to `Reports/`.
+   3. `Model.ipynb` builds the simulator, runs the baselines, GA, GP and ensemble, and writes the result files to `Reports/`.
 
 Approximate running times on a laptop: GA 70 s, GP 2 minutes, ensemble 15 s.
 
 ## Reproducibility
 
-- Random seed 42 for the GA, GP, scenario arrivals and the scikit-learn models.
-- All parameters (demand scale 0.7, discharge 1.5 vehicles/s, lost time 4 s, green 10 to 60 s, GA and GP settings) are defined in the first cells of `Model.ipynb`.
+- Random seed 42 for the GA, GP, scenario arrivals and scikit-learn models.
+- All parameters (demand scale 0.7, discharge 1.5 vehicles/s, lost time 4 s, green 10 to 60 s, GA and GP settings) are defined in `Model.ipynb`.
 - Validation and test scenarios are never used during evolution or model fitting.
 
 ## Limitations
